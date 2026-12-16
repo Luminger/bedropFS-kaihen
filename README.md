@@ -124,7 +124,6 @@ If several runs stop at the same stage or memory discovery cannot find an addres
 - **[Kurumuz/ns2jb](https://gitlab.com/kurumuz/ns2jb)**: improved version of ns2jb
 - **Alula**: improved FS acquisition advice
 - **Nerisma**: reworked CivSwitchFS base
-- **Ave**: listened to all of my shit for days
 
 ---
 

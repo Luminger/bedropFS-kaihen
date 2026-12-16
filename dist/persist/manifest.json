@@ -5,20 +5,20 @@
   "payloadVersion": 6,
   "packRoot": "user0:/games/com.mojang/resource_packs/payload",
   "encoding": "deflate-base64",
-  "chainBytes": 395351,
-  "stageChars": 160548,
+  "chainBytes": 395332,
+  "stageChars": 160532,
   "runnerBytes": 74279,
   "originalRunnerSha256": "17bc1f3f6478faaab00410dbe20d77d4b23ee2fc8216f9bab144b545667c10f1",
   "patchedRunnerSha256": "1098105bbca71e608678b8af36190b9b729758f4b402fcb52c8f226b507b0945",
   "originalIndexSha256": "84524b3418200f5319b32d8799530220d5f0f04c1a7c4930bf9ebc3f02ad0bcc",
   "patchedIndexSha256": "1caa5244d608c883312d5b4e0b251088ba5a22b28ed6bad17a1c9dd19a71b122",
-  "persistSha256": "7958dad530c5467ae717581775d04cd64e15445cd94d7f1bfc5c6db4c664d9bf",
+  "persistSha256": "b5ceb784d3912dcf166894d170d2f645ba7a0b8f7a7a49d40bf57275e45f83f7",
   "files": {
     "hbui/index.html": "1caa5244d608c883312d5b4e0b251088ba5a22b28ed6bad17a1c9dd19a71b122",
     "hbui/bedropfs-runner.js": "1098105bbca71e608678b8af36190b9b729758f4b402fcb52c8f226b507b0945",
-    "hbui/bedropfs-persist.js": "7958dad530c5467ae717581775d04cd64e15445cd94d7f1bfc5c6db4c664d9bf",
+    "hbui/bedropfs-persist.js": "b5ceb784d3912dcf166894d170d2f645ba7a0b8f7a7a49d40bf57275e45f83f7",
     "hbui/index.before-bedropfs.html": "84524b3418200f5319b32d8799530220d5f0f04c1a7c4930bf9ebc3f02ad0bcc"
   },
-  "installPayloadBytes": 321782,
+  "installPayloadBytes": 321762,
   "uninstallPayloadBytes": 5547
 }

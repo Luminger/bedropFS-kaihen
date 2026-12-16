@@ -281,7 +281,7 @@ async function resolveSupportManifest(context) {
 }
 
 export async function run() {
-    await khLog("=== kaiHEN start for CivSwitchFS (ported by ave) ===");
+    await khLog("=== kaiHEN start for bedropFS ===");
     if (!globalThis.__KH_MANIFEST) globalThis.__KH_MANIFEST = SD_MANIFEST;
     const mode = globalThis.__KH_MODE === "status" ? "status" : "run";
     globalThis.__KH_MODE = "run";
