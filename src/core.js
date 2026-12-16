@@ -158,8 +158,8 @@ export async function run() {
 
     try {
         await log("==========================\n" +
-            "bedropFS (reworked) by kayvz\n" +
-            "Thanks to Slapah, Pepsipu, Kurumuz, Alula and Nerisma\n" +
+            "bedropFS (reworked) by Nerisma and kayvz\n" +
+            "Thanks to Slapah, Pepsipu, Kurumuz, Alula and Solanum\n" +
             "==========================");
         await log("Waiting 1 second for the game to stabilize...");
         await waitMs(1000);

@@ -123,7 +123,9 @@ If several runs stop at the same stage or memory discovery cannot find an addres
 - **Slapah/CivSwitch**: first working ns2jb port
 - **[Kurumuz/ns2jb](https://gitlab.com/kurumuz/ns2jb)**: improved version of ns2jb
 - **Alula**: improved FS acquisition advice
-- **Nerisma**: reworked CivSwitchFS base
+- **Nerisma**: CivSwitchFS rework
+- **Solanum**: new heap grooming techniques
+- **Ave**: ported kaiHEN to Civ7
 
 ---
 

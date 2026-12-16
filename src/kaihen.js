@@ -281,7 +281,7 @@ async function resolveSupportManifest(context) {
 }
 
 export async function run() {
-    await khLog("=== kaiHEN start for bedropFS ===");
+    await khLog("=== kaiHEN start for bedropFS (ported by ave+kayvz) ===");
     if (!globalThis.__KH_MANIFEST) globalThis.__KH_MANIFEST = SD_MANIFEST;
     const mode = globalThis.__KH_MODE === "status" ? "status" : "run";
     globalThis.__KH_MODE = "run";
