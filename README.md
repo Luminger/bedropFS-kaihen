@@ -118,7 +118,7 @@ If several runs stop at the same stage or memory discovery cannot find an addres
 
 ### Credits
 
-- **Teseting**: original Minecraft entrypoint (BedropFS
+- **[Teseting/Falsidge](https://github.com/falsidge/bedROP)**: original Minecraft entrypoint (BedropFS)
 - **[Gezine/CivSwitch](https://github.com/Gezine/CivSwitch)**: original userland exploit
 - **[pepsipu/ns2jb](https://gitlab.com/pepsipu/ns2jb)**: original FS exploit
 - **Slapah/CivSwitch**: first working ns2jb port
