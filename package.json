@@ -8,6 +8,7 @@
     "build": "node tools/build.mjs",
     "persist": "node tools/persist.mjs",
     "persist:build": "node tools/persist-build.mjs",
+    "persist:dir": "node tools/persist-dir.mjs",
     "persist:uninstall": "node tools/persist.mjs --uninstall",
     "send": "node tools/send.mjs",
     "relay": "node tools/log-receiver.mjs",
