@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "profile": "bedropfs-minecraft-1.26.62",
-  "version": "bedropfs-0.1.1+kaihen-v6",
+  "version": "bedropfs-0.1.2+kaihen-v6",
   "payloadVersion": 6,
   "packRoot": "user0:/games/com.mojang/resource_packs/payload",
   "encoding": "deflate-base64",
@@ -12,11 +12,11 @@
   "patchedRunnerSha256": "1098105bbca71e608678b8af36190b9b729758f4b402fcb52c8f226b507b0945",
   "originalIndexSha256": "84524b3418200f5319b32d8799530220d5f0f04c1a7c4930bf9ebc3f02ad0bcc",
   "patchedIndexSha256": "1caa5244d608c883312d5b4e0b251088ba5a22b28ed6bad17a1c9dd19a71b122",
-  "persistSha256": "c33991a21b1b07054cbf99a226078f1172fbe3595dc8b4ce711ec2116661e428",
+  "persistSha256": "d54f9e64cedc74dd640f20cf432a1762124d177ee65a3e489231afa28993d701",
   "files": {
     "hbui/index.html": "1caa5244d608c883312d5b4e0b251088ba5a22b28ed6bad17a1c9dd19a71b122",
     "hbui/bedropfs-runner.js": "1098105bbca71e608678b8af36190b9b729758f4b402fcb52c8f226b507b0945",
-    "hbui/bedropfs-persist.js": "c33991a21b1b07054cbf99a226078f1172fbe3595dc8b4ce711ec2116661e428",
+    "hbui/bedropfs-persist.js": "d54f9e64cedc74dd640f20cf432a1762124d177ee65a3e489231afa28993d701",
     "hbui/index.before-bedropfs.html": "84524b3418200f5319b32d8799530220d5f0f04c1a7c4930bf9ebc3f02ad0bcc"
   },
   "installPayloadBytes": 321118,
