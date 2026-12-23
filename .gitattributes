@@ -1,0 +1,4 @@
+* text=auto eol=lf
+dist/persist/bedropfs-runner.js binary
+dist/persist/index.html binary
+dist/persist/index.original.html binary

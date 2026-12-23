@@ -116,6 +116,22 @@ writeU64(ARRAY_TRUNCATED + 8, HEADER1);
 
 // ----- The pre-ring loop, frozen as the reference -----
 
+function isRetainedOwner(pointer, input) {
+    return read64(pointer + 0x20n) === input.retainedOwnerSize &&
+        read64(pointer + 0x28n) === 0x4000n &&
+        read64(pointer + 0x50n) === 0x5A0n &&
+        read32(pointer + 0x58n) === 10 &&
+        read64(pointer + 0x60n) === 14n;
+}
+
+function isEmptyRetainedArray(pointer, second, input) {
+    return second === input.retainedHeader1 &&
+        read8(pointer + 0x10n) === 0 &&
+        read64(pointer + 0x18n) === 0n &&
+        read64(pointer + 0x20n) === 0n &&
+        read64(pointer + 0x28n) === 0n;
+}
+
 function referenceScan(input) {
     const chunkLength = input.config.ROOT_CAPTURE_CHUNK;
     const candidates = input.candidates.slice();
@@ -130,11 +146,7 @@ function referenceScan(input) {
         if (offset + 0x78 <= chunkLength) {
             hotReads++;
 
-            if (read64(pointer + 0x20n) === input.retainedOwnerSize &&
-                read64(pointer + 0x28n) === 0x4000n &&
-                read64(pointer + 0x50n) === 0x5A0n &&
-                read32(pointer + 0x58n) === 10 &&
-                read64(pointer + 0x60n) === 14n) {
+            if (isRetainedOwner(pointer, input)) {
                 owners.push((input.chunkAddress + offset).toString(16));
             }
         }
@@ -147,11 +159,7 @@ function referenceScan(input) {
             first === input.retainedHeader0) {
             second = read64(pointer + 8n);
 
-            if (second === input.retainedHeader1 &&
-                read8(pointer + 0x10n) === 0 &&
-                read64(pointer + 0x18n) === 0n &&
-                read64(pointer + 0x20n) === 0n &&
-                read64(pointer + 0x28n) === 0n) {
+            if (isEmptyRetainedArray(pointer, second, input)) {
                 arrays.push((input.chunkAddress + offset).toString(16));
             }
         }

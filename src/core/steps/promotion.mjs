@@ -1181,14 +1181,18 @@ function closeDomainObject(sessionHandle, objectId) {
  * inside a bucket-0 cache block with write bounds satisfied. Pure so the admitted held=1
  * layout arithmetic can be tested without a console.
  */
+function hasDirectRetainedArrayGeometry(array, span, controlSize) {
+    return Number.isSafeInteger(array) && Number.isSafeInteger(span) && span > 0 &&
+        Number.isSafeInteger(controlSize) && controlSize > 0;
+}
+
 export function canBootstrapRetainedArrayDirect(plan, activePlan, array, span,
                                                 controlSize, defaultCycle) {
     if (!plan || plan !== activePlan || !plan.lowerWindow) {
         return false;
     }
 
-    if (!Number.isSafeInteger(array) || !Number.isSafeInteger(span) || span <= 0 ||
-        !Number.isSafeInteger(controlSize) || controlSize <= 0) {
+    if (!hasDirectRetainedArrayGeometry(array, span, controlSize)) {
         return false;
     }
 

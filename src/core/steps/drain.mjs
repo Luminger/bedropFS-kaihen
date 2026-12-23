@@ -4,6 +4,13 @@ import {formatDrainSummary, formatOpenFootprint, getArrayClassDrainProgress, hea
 
 const {allocPage, closeHandle, ipcStorageRead, openContentStorageDiagnostic, readAllocationCounters} = coreRuntime;
 
+function shouldYieldDrainHandle(config, holdAll, result, drainStorages) {
+    return !holdAll &&
+        (config.DRAIN_MODE === "best-effort" || config.DRAIN_MODE === "transient" ||
+            config.DRAIN_MODE === "held") &&
+        result.verdict !== "complete" && drainStorages.length > 0;
+}
+
 // ----- 0x600 array-class drain (L3.2) -----
 
 /**
@@ -31,8 +38,7 @@ export async function runArrayClassDrain({config, drainStorages, onSummary, pktB
          */
         const holdAll = config.DRAIN_MODE === "held" && config.DRAIN_HOLD_ALL === true;
 
-        if (!holdAll && (config.DRAIN_MODE === "best-effort" || config.DRAIN_MODE === "transient" ||
-            config.DRAIN_MODE === "held") && result.verdict !== "complete" && drainStorages.length > 0) {
+        if (shouldYieldDrainHandle(config, holdAll, result, drainStorages)) {
             closeHandle(drainStorages.pop());
             yielded = 1;
         }

@@ -10,6 +10,13 @@ import {waitZero, eventSignal, eventClear, qualifyEventStubs} from "./pm.mjs";
 import {cancelApiWorkers} from "./workers.mjs";
 import {exportHandle} from "./objects.mjs";
 
+function isEmptyRebuildStep(empty, injected, selected, address, header, session, waiters, epoch) {
+    return empty && injected && !selected.includes(address) &&
+        header === 0xffffffff && session.state === 1 &&
+        session.receiveResult === 3 && waiters.includes(session.parent) &&
+        (session.parent !== injected.parent || epoch !== injected.epoch);
+}
+
 function hexBytes(text) {
     const out = [];
     for (let i = 0; i + 1 < text.length; i += 2)
@@ -129,11 +136,8 @@ export class Gate {
                 (await fsU64(this.context, session.parent + 0x18)).toString() : null;
             const header = await fsU32(this.context, this.row.request);
             const injected = step.attempts.filter(a => a.injected).at(-1);
-            if (empty && injected && !selected.includes(this.row.address) &&
-                header === 0xffffffff && session.state === 1 &&
-                session.receiveResult === 3 &&
-                this.waiters.includes(session.parent) &&
-                (session.parent !== injected.parent || epoch !== injected.epoch)) {
+            if (isEmptyRebuildStep(empty, injected, selected, this.row.address, header,
+                session, this.waiters, epoch)) {
                 step.rebuilt = {parent: session.parent, epoch,
                     receiveResult: session.receiveResult};
                 await compareWriteFs(this.context, this.row.request,

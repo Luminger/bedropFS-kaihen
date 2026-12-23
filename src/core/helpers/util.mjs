@@ -346,9 +346,13 @@ export function isSafeCacheTailOrCleanEntries(bytes, start, storageSize) {
  * new descriptor landed on the owned array. Naming the fault keeps a missed copy
  * diagnosable instead of collapsing every mismatch into one generic error.
  */
+function hasRetainedCacheArraySnapshotShape(before, arrayPlan) {
+    return Array.isArray(before) && !!arrayPlan && Array.isArray(arrayPlan.bytes) &&
+        before.length >= 0x30 && arrayPlan.bytes.length >= 0x10;
+}
+
 export function describeRetainedCacheArraySnapshotFault(before, arrayPlan) {
-    if (!Array.isArray(before) || !arrayPlan || !Array.isArray(arrayPlan.bytes) ||
-        before.length < 0x30 || arrayPlan.bytes.length < 0x10) {
+    if (!hasRetainedCacheArraySnapshotShape(before, arrayPlan)) {
         return "snapshot shape";
     }
 

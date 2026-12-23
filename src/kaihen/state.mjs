@@ -215,11 +215,15 @@ export function stageRecord(name) {
 
 // -- Context ------------------------------------------------------------------
 
+function hasFsKaihenState(state) {
+    return !!state && state.domainSession && state.candidateHandle &&
+        state.endpoint && state.domainLayout;
+}
+
 export function ensureFsKaihen() {
-    if (globalThis.fsKaihen && globalThis.fsKaihen.domainSession &&
-        globalThis.fsKaihen.candidateHandle && globalThis.fsKaihen.endpoint &&
-        globalThis.fsKaihen.domainLayout) {
-        return globalThis.fsKaihen;
+    const existing = globalThis.fsKaihen;
+    if (hasFsKaihenState(existing)) {
+        return existing;
     }
     const fsp = globalThis.fspSrv;
     const mem = globalThis.fsMemory;
