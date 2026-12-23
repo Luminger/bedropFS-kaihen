@@ -1,0 +1,84 @@
+name: Build payload pack
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-payload-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run check
+
+      - name: Fetch bedROP Payload runner
+        uses: actions/checkout@v4
+        with:
+          repository: falsidge/bedROP
+          ref: 712688bce99f0b460dbc329c8b141dc6a70c01f3
+          path: bedrop-runner
+
+      - name: Verify bedROP runner
+        run: |
+          test "$(sha256sum bedrop-runner/payload/hbui/main.js | cut -d' ' -f1)" = "17bc1f3f6478faaab00410dbe20d77d4b23ee2fc8216f9bab144b545667c10f1"
+
+      - name: Build persistence artifacts
+        run: |
+          node tools/persist-build.mjs \
+            --runner-main bedrop-runner/payload/hbui/main.js \
+            --runner-index bedrop-runner/payload/hbui/index.html
+
+      - name: Assemble payload pack
+        run: |
+          pack_dir="$RUNNER_TEMP/bedropfs-kaihen-payload"
+          rm -rf "$pack_dir"
+          mkdir -p "$pack_dir/hbui"
+          cp bedrop-runner/payload/manifest.json "$pack_dir/manifest.json"
+          cp bedrop-runner/payload/content.zipe "$pack_dir/content.zipe"
+          cp bedrop-runner/payload/hbui/index.html "$pack_dir/hbui/index.html"
+          cp bedrop-runner/payload/hbui/main.js "$pack_dir/hbui/main.js"
+          node tools/persist-dir.mjs "$pack_dir" --no-build
+          find "$pack_dir" -type f -printf '%P %s\n' | sort
+
+      - name: Zip payload pack
+        run: |
+          mkdir -p dist/release
+          cd "$RUNNER_TEMP/bedropfs-kaihen-payload"
+          zip -r -X "$GITHUB_WORKSPACE/dist/release/bedropfs-kaihen-payload.zip" \
+            manifest.json content.zipe bedropfs-persist.json hbui
+          sha256sum "$GITHUB_WORKSPACE/dist/release/bedropfs-kaihen-payload.zip" \
+            | awk '{print $1 "  bedropfs-kaihen-payload.zip"}' \
+            > "$GITHUB_WORKSPACE/dist/release/bedropfs-kaihen-payload.zip.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bedropfs-kaihen-payload
+          path: |
+            dist/release/bedropfs-kaihen-payload.zip
+            dist/release/bedropfs-kaihen-payload.zip.sha256
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --generate-notes
+          gh release upload "$tag" \
+            dist/release/bedropfs-kaihen-payload.zip \
+            dist/release/bedropfs-kaihen-payload.zip.sha256 \
+            --clobber

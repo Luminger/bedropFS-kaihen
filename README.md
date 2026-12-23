@@ -21,7 +21,7 @@ bedropfs races `fsp-srv` heap allocations to rewrite a content-storage cache ent
 
 ### Requirements
 
-- Node.js **20 or later** and npm
+- Node.js **24 or later** and npm
 - The console in Minecraft with the bedROP payload runner at `Awaiting payload`
 
 ---
@@ -69,8 +69,20 @@ npm run persist -- <console-ip> --uninstall --yes --no-build
 ```
 
 Prebuilt `dist/persist/` artifacts are included, so `--no-build` is all you need
-for install/uninstall. To rebuild the persistence image after editing the payload
-or kaiHEN chain, pass the bedROP Payload runner source explicitly:
+for install/uninstall. For a ready-to-install resource-pack ZIP of the patched
+Payload runner, download `bedropfs-kaihen-payload.zip` from the
+[Luminger/bedropFS-kaihen releases page](https://github.com/Luminger/bedropFS-kaihen/releases)
+and pass it to QuickROP's `install --file` option. To write the same unpacked
+pack directory locally, pass an existing Payload runner directory:
+
+```bash
+node tools/persist-dir.mjs <pack-dir> \
+  --runner-main <path-to-bedROP/payload/hbui/main.js> \
+  --runner-index <path-to-bedROP/payload/hbui/index.html>
+```
+
+To rebuild the persistence image after editing the payload or kaiHEN chain, pass
+the bedROP Payload runner source explicitly:
 
 ```bash
 node tools/persist-build.mjs --runner-main <path-to-bedROP/payload/hbui/main.js>

@@ -26,14 +26,14 @@
     "test": "node tools/run-tests.mjs"
   },
   "devDependencies": {
-    "@stylistic/eslint-plugin": "^6.0.1",
-    "acorn": "^8.19.0",
+    "@stylistic/eslint-plugin": "^6.1.1",
+    "acorn": "^8.19.2",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
-    "oxlint": "^1.95.0"
+    "eslint": "^10.17.0",
+    "oxlint": "^1.99.0"
   },
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": ">=24"
   },
   "license": "MIT"
 }
