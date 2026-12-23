@@ -14,9 +14,9 @@ jobs:
   build-payload-pack:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -26,7 +26,7 @@ jobs:
       - run: npm run check
 
       - name: Fetch bedROP Payload runner
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: falsidge/bedROP
           ref: 712688bce99f0b460dbc329c8b141dc6a70c01f3
@@ -64,7 +64,7 @@ jobs:
             | awk '{print $1 "  bedropfs-kaihen-payload.zip"}' \
             > "$GITHUB_WORKSPACE/dist/release/bedropfs-kaihen-payload.zip.sha256"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bedropfs-kaihen-payload
           path: |
