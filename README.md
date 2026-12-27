@@ -71,8 +71,10 @@ npm run persist -- <console-ip> --uninstall --yes --no-build
 Prebuilt `dist/persist/` artifacts are included, so `--no-build` is all you need
 for install/uninstall. For a ready-to-install resource-pack ZIP of the patched
 Payload runner, download `bedropfs-kaihen-payload.zip` from the
-[Luminger/bedropFS-kaihen releases page](https://github.com/Luminger/bedropFS-kaihen/releases)
-and pass it to QuickROP's `install --file` option. To write the same unpacked
+[Luminger/bedropFS-kaihen releases page](https://github.com/Luminger/bedropFS-kaihen/releases),
+copy it to `sdmc:/QuickROP/` on the Switch sender, and select it in
+[QuickROP](https://github.com/Luminger/QuickROP). The ZIP appears as `bedropFS-kaihen` in the
+chooser; a save-write report does not prove the pack was activated. To write the same unpacked
 pack directory locally, pass an existing Payload runner directory:
 
 ```bash

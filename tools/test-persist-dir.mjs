@@ -34,7 +34,25 @@ try {
 
     fs.mkdirSync(path.dirname(mainPath), {recursive: true});
     fs.writeFileSync(mainPath, "// fixture runner\n", "utf8");
-    fs.writeFileSync(path.join(packDir, "manifest.json"), "{}\n", "utf8");
+    const originalManifest = {
+        format_version: 2,
+        header: {
+            name: "Payload runner",
+            description: "Payload runner pack",
+            uuid: "555251d1-365e-45ea-a334-ec71dd3d0f0c",
+            version: [0, 0, 1],
+            min_engine_version: [1, 26, 50]
+        },
+        modules: [{
+            description: "Payload runner pack",
+            type: "resources",
+            uuid: "a41c65ca-f10d-4338-b559-8ee98d50d572",
+            version: [0, 0, 1]
+        }]
+    };
+
+    fs.writeFileSync(path.join(packDir, "manifest.json"),
+                     JSON.stringify(originalManifest) + "\n", "utf8");
 
     const artifacts = await loadArtifacts();
     const cli = spawnSync(process.execPath,
@@ -56,7 +74,17 @@ try {
     assert.equal(fs.readFileSync(path.join(packDir, "hbui/index.html"), "utf8"),
                  Buffer.from(finalIndex, "base64").toString("utf8"));
     assert.equal(fs.readFileSync(mainPath, "utf8"), "// fixture runner\n");
-    assert.equal(fs.readFileSync(path.join(packDir, "manifest.json"), "utf8"), "{}\n");
+    const pack = JSON.parse(fs.readFileSync(path.join(packDir, "manifest.json"), "utf8"));
+
+    assert.equal(pack.header.name, "bedropFS-kaihen");
+    assert.equal(pack.header.description,
+                 "bedROP Payload runner with bedropFS and kaiHEN scripts for Minecraft on Switch 2.");
+    assert.deepEqual(pack.header.version, [0, 1, 3]);
+    assert.equal(pack.header.uuid, originalManifest.header.uuid);
+    assert.deepEqual(pack.header.min_engine_version, originalManifest.header.min_engine_version);
+    assert.equal(pack.modules[0].uuid, originalManifest.modules[0].uuid);
+    assert.equal(pack.modules[0].description, pack.header.description);
+    assert.deepEqual(pack.modules[0].version, pack.header.version);
     const marker = JSON.parse(fs.readFileSync(path.join(packDir, "bedropfs-persist.json"), "utf8"));
 
     assert.equal(marker.version, artifacts.manifest.version);
@@ -65,6 +93,9 @@ try {
 
     fs.rmSync(mainPath, {force: true});
     await assert.rejects(() => installDirectory(packDir, artifacts), /runner pack not found/);
+    fs.writeFileSync(mainPath, "// fixture runner\n", "utf8");
+    fs.writeFileSync(path.join(packDir, "manifest.json"), "{}\n", "utf8");
+    await assert.rejects(() => installDirectory(packDir, artifacts), /header and module UUIDs/);
 } finally {
     fs.rmSync(tempRoot, {recursive: true, force: true});
 }

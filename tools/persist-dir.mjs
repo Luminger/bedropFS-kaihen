@@ -18,6 +18,9 @@ import {ROOT} from "./bundle.mjs";
 const ARTIFACT_DIR = path.join(ROOT, "dist/persist");
 const FILES_PATTERN = /var FILES = (\[.*?\]);/s;
 const FINAL_INDEX_PATTERN = /var FINAL_INDEX = ("(?:[^"\\]|\\.)*");/s;
+const PACK_NAME = "bedropFS-kaihen";
+const PACK_DESCRIPTION =
+    "bedROP Payload runner with bedropFS and kaiHEN scripts for Minecraft on Switch 2.";
 
 function usage() {
     return [
@@ -199,10 +202,52 @@ export async function loadArtifacts() {
     };
 }
 
+function hasRunnerPackIdentity(pack) {
+    if (pack.format_version !== 2 || !Array.isArray(pack.modules) || pack.modules.length !== 1) {
+        return false;
+    }
+
+    const resource = pack.modules[0];
+
+    return typeof pack.header?.uuid === "string" && pack.header.uuid.length > 0 &&
+        resource?.type === "resources" && typeof resource.uuid === "string" &&
+        resource.uuid.length > 0;
+}
+
+async function namedPackManifest(root) {
+    const [manifestText, packageText] = await Promise.all([
+        readFile(targetPath(root, "manifest.json"), "utf8"),
+        readFile(path.join(ROOT, "package.json"), "utf8")
+    ]);
+    const pack = JSON.parse(manifestText);
+    const packageVersion = JSON.parse(packageText).version;
+    const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(packageVersion);
+
+    if (!match) {
+        throw new Error("Expected a numeric package version for the Resource Pack manifest");
+    }
+
+    const version = match.slice(1).map(Number);
+
+    if (version.some(part => part > 65535) || !hasRunnerPackIdentity(pack)) {
+        throw new Error("Expected a bedROP Resource Pack manifest with header and module UUIDs");
+    }
+
+    pack.header.name = PACK_NAME;
+    pack.header.description = PACK_DESCRIPTION;
+    pack.header.version = version;
+    pack.modules[0].description = PACK_DESCRIPTION;
+    pack.modules[0].version = version;
+
+    return JSON.stringify(pack, null, 4) + "\n";
+}
+
 export async function installDirectory(packDir, artifacts) {
     const root = path.resolve(packDir);
 
     await requireRunnerPack(root);
+    const manifest = await namedPackManifest(root);
+
     await mkdir(targetPath(root, "hbui"), {recursive: true});
 
     for (const [relative, data] of artifacts.files) {
@@ -210,6 +255,7 @@ export async function installDirectory(packDir, artifacts) {
     }
 
     await writeFile(targetPath(root, "hbui/index.html"), artifacts.patchedIndex, "utf8");
+    await writeFile(targetPath(root, "manifest.json"), manifest, "utf8");
 
     return artifacts;
 }

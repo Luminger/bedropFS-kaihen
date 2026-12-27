@@ -64,6 +64,19 @@ jobs:
             | awk '{print $1 "  bedropfs-kaihen-payload.zip"}' \
             > "$GITHUB_WORKSPACE/dist/release/bedropfs-kaihen-payload.zip.sha256"
 
+      - name: Verify packaged Resource Pack identity
+        run: |
+          unzip -p dist/release/bedropfs-kaihen-payload.zip manifest.json |
+            node -e 'const assert = require("node:assert/strict");
+              const fs = require("node:fs");
+              const manifest = JSON.parse(fs.readFileSync(0, "utf8"));
+              const version = JSON.parse(fs.readFileSync("package.json", "utf8"))
+                .version.split(".").map(Number);
+              assert.equal(manifest.header.name, "bedropFS-kaihen");
+              assert.ok(manifest.header.description.includes("kaiHEN"));
+              assert.deepEqual(manifest.header.version, version);
+              assert.deepEqual(manifest.modules[0].version, version);'
+
       - uses: actions/upload-artifact@v7
         with:
           name: bedropfs-kaihen-payload
