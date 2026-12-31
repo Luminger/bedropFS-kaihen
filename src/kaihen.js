@@ -132,12 +132,12 @@ async function sdFileStatus(context) {
 // /kaihen/kaihen-civswitch.json, shipped BY the kaiHEN release, declares
 // which CivSwitchFS-kaihen payload versions it supports:
 //
-//   {"latest_version": "v6",
-//    "support": {"v6": {"/kaihen/bin/hen/main": 224304, ...},
-//                "v5": { ... }},
+//   {"latest_version": "v7",
+//    "support": {"v7": {"/kaihen/bin/hen/main": 284448, ...},
+//                "v6": { ... }},
 //    "skip_version_check": false}
 //
-// A release may list more than one version: 20261201 keeps a "v5" entry
+// A release may list more than one version: 1.0.0 keeps older entries
 // so an older payload.js still boots it (the binaries are compatible; the
 // HEN's own attach file is simply ignored by v5 code, and the entry leaves
 // it out because v5 cannot stage or verify a path it does not know).

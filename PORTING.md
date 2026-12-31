@@ -19,6 +19,7 @@ runner exposes the primitive contract (`log`, `read8/32/64`, `write8/32/64`,
 | `SM_Initialize` / `SM_GetService` / `F_FindMount` | Resolved from the 1.26.62 sdk NSO |
 | `IPC_SEND_DISPATCHER` | Resolved from the 1.26.62 sdk NSO |
 | `GADGET_LOAD_TABLE` / `CALL4` / `SAVE_RESULT` / `LONGJMP` / `SETB` | Resolved from the 1.26.62 sdk NSO |
+| kaiHEN SD files | 1.0.0 manifest sizes in `src/kaihen/state.mjs`; pack manifest installation streams files from the Resource Pack `user0:` folder to SD after promotion and before kaiHEN, and `tools/stage-sd.mjs` stages a directory from the PC in the manual flow |
 | `persist/` | Only `chain-entry.mjs` (combined bedropFS + kaiHEN entry) and the pure-JS `compress_stage.js` decoder are kept; legacy Civ VII save files are not included. Minecraft auto-run persistence is built by `tools/persist-build.mjs` into the existing Payload runner resource pack |
 
 ## Port notes
@@ -42,7 +43,10 @@ runner exposes the primitive contract (`log`, `read8/32/64`, `write8/32/64`,
   `hbui/index.html` that loads them. The patched runner decodes the bundled
   `persist/chain-entry.mjs` (bedropfs promotion then kaiHEN) and evals it in the
   same scope as a PC payload, while keeping the original Civ VII save installer
-  files under `persist/` untouched as legacy reference. See
+  files under `persist/` untouched as legacy reference. `tools/pack.mjs` can add
+  an SD-root directory to the Resource Pack ZIP under `sdcard/` with a
+  `bedropfs-sdcard.json` manifest; after promotion the chain installs those files
+  to the SD card before checking the kaiHEN manifest. See
   [PERSISTENCE.md](PERSISTENCE.md). No cold-boot CFW is involved: after a reboot
   Minecraft still has to be opened once to run the userland exploit, and kaiHEN
   lasts until power-off.

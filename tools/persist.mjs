@@ -87,7 +87,7 @@ async function confirmAction(action, assumedYes) {
     console.log("About to " + action + ".");
     console.log("This writes to the Payload runner resource pack inside Minecraft's user0 save data; " +
         "it does not touch the game save, does not send payloads, and can be reverted with --uninstall.");
-    console.log("Read BRICK_RISKS.md before running any exploit. Tested with Minecraft Bedrock 1.26.62 and kaiHEN 20261201.");
+    console.log("Read BRICK_RISKS.md before running any exploit. Tested with Minecraft Bedrock 1.26.62 and kaiHEN 1.0.0.");
 
     if (!process.stdin.isTTY) {
         throw new Error("Refusing to continue without --yes on a non-interactive terminal");

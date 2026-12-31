@@ -17,8 +17,7 @@ const RESPONSE_TIMEOUT_MS = 120_000;
 const RESULT_PREFIX = "STAGE-SD ";
 
 function usage() {
-    return "Usage: node tools/stage-sd.mjs <console-ip> <directory> " +
-        "[--port 9026] [--chunk-size <bytes>] [--dry-run]";
+    return "Usage: node tools/stage-sd.mjs <console-ip> <directory> " + "[--port 9026] [--chunk-size <bytes>] [--dry-run]";
 }
 
 export function parseArgs(args) {
