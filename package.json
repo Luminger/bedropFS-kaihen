@@ -11,6 +11,7 @@
     "persist:dir": "node tools/persist-dir.mjs",
     "persist:uninstall": "node tools/persist.mjs --uninstall",
     "send": "node tools/send.mjs",
+    "stage:sd": "node tools/stage-sd.mjs",
     "relay": "node tools/log-receiver.mjs",
     "check": "npm run lint && npm run format:check && node tools/check.mjs && npm run test",
     "example:user-storage": "node tools/send.mjs --entry examples/user-storage.mjs",

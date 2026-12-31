@@ -213,17 +213,23 @@ export function stagingStatus(context) {
     return out;
 }
 
-// Begin staging a file: create it and remember its handle.
+// Begin staging a file: create it and remember its handle. A retry after a
+// dropped connection resumes the existing handle at its written offset.
 export function stageBegin(context, name, path, size) {
     const sd = openSdCard(context);
     const staging = globalThis.__KH.staging ||= {};
-    check(!staging[name], name + " is already being staged");
+    const existing = staging[name];
+    if (existing) {
+        check(existing.path === path && existing.size === size,
+            name + " is already being staged with different parameters");
+        return {ok: true, offset: existing.offset, resumed: true};
+    }
     ensureSdDirectories(context, sd, path);
     removeSdFile(context, sd, path);
     createSdFile(context, sd, path, size);
     const handle = sdOpenFile(context, sd, path, 3);
     staging[name] = {path, size, offset: 0, handle};
-    return {ok: true, offset: 0};
+    return {ok: true, offset: 0, resumed: false};
 }
 
 // Append one base64 chunk to a staging file.
