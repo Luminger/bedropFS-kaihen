@@ -14,51 +14,96 @@ const K = [
   0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 ];
 
-export function sha256(bytes) {
-  const length = bytes.length;
-  const bitLength = length * 8;
-  const padded = bytes.concat([0x80]);
-  while (padded.length % 64 !== 56) padded.push(0);
-  for (let i = 7; i >= 0; i--) padded.push(Number((BigInt(bitLength) >> BigInt(8 * i)) & 0xffn));
-
-  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
-  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
-
-  const w = new Array(64);
-  for (let block = 0; block < padded.length; block += 64) {
-    for (let t = 0; t < 16; t++)
-      w[t] = (padded[block + t * 4] << 24) | (padded[block + t * 4 + 1] << 16) |
-          (padded[block + t * 4 + 2] << 8) | padded[block + t * 4 + 3];
-    for (let t = 16; t < 64; t++) {
-      const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
-      const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
-      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
-    }
-    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
-    for (let t = 0; t < 64; t++) {
-      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-      const ch = (e & f) ^ (~e & g);
-      const temp1 = (h + S1 + ch + K[t] + w[t]) | 0;
-      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-      const maj = (a & b) ^ (a & c) ^ (b & c);
-      const temp2 = (S0 + maj) | 0;
-      h = g; g = f; f = e; e = (d + temp1) | 0;
-      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
-    }
-    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
-    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
-  }
-
-  const out = [];
-  for (const word of [h0, h1, h2, h3, h4, h5, h6, h7]) {
-    out.push((word >>> 24) & 0xff, (word >>> 16) & 0xff,
-        (word >>> 8) & 0xff, word & 0xff);
-  }
-  let hex = "";
-  for (const byte of out) hex += (byte < 16 ? "0" : "") + byte.toString(16);
-  return hex;
-}
+const INITIAL = [
+  0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+  0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+];
 
 function rotr(value, bits) {
   return ((value >>> bits) | (value << (32 - bits))) | 0;
+}
+
+function compress(state, bytes, offset) {
+  const w = new Array(64);
+  for (let t = 0; t < 16; t++) {
+    const at = offset + t * 4;
+    w[t] = ((bytes[at] << 24) | (bytes[at + 1] << 16) |
+        (bytes[at + 2] << 8) | bytes[at + 3]) | 0;
+  }
+  for (let t = 16; t < 64; t++) {
+    const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+    const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+    w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+  }
+  let a = state[0], b = state[1], c = state[2], d = state[3];
+  let e = state[4], f = state[5], g = state[6], h = state[7];
+  for (let t = 0; t < 64; t++) {
+    const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+    const ch = (e & f) ^ (~e & g);
+    const temp1 = (h + s1 + ch + K[t] + w[t]) | 0;
+    const s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+    const maj = (a & b) ^ (a & c) ^ (b & c);
+    const temp2 = (s0 + maj) | 0;
+    h = g; g = f; f = e; e = (d + temp1) | 0;
+    d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+  }
+  state[0] = (state[0] + a) | 0;
+  state[1] = (state[1] + b) | 0;
+  state[2] = (state[2] + c) | 0;
+  state[3] = (state[3] + d) | 0;
+  state[4] = (state[4] + e) | 0;
+  state[5] = (state[5] + f) | 0;
+  state[6] = (state[6] + g) | 0;
+  state[7] = (state[7] + h) | 0;
+}
+
+export function createSha256() {
+  const state = INITIAL.slice();
+  let pending = [];
+  let totalBytes = 0n;
+
+  function update(bytes) {
+    let offset = 0;
+    if (pending.length > 0) {
+      const take = Math.min(64 - pending.length, bytes.length);
+      for (let i = 0; i < take; i++) pending.push(bytes[i]);
+      offset = take;
+      if (pending.length === 64) {
+        compress(state, pending, 0);
+        pending = [];
+      }
+    }
+    while (offset + 64 <= bytes.length) {
+      compress(state, bytes, offset);
+      offset += 64;
+    }
+    for (let i = offset; i < bytes.length; i++) pending.push(bytes[i]);
+    totalBytes += BigInt(bytes.length);
+  }
+
+  function hex() {
+    const finalState = state.slice();
+    const tail = pending.slice();
+    tail.push(0x80);
+    while (tail.length % 64 !== 56) tail.push(0);
+    const bits = totalBytes * 8n;
+    for (let i = 7; i >= 0; i--)
+      tail.push(Number((bits >> BigInt(i * 8)) & 0xffn));
+    for (let offset = 0; offset < tail.length; offset += 64)
+      compress(finalState, tail, offset);
+    let out = "";
+    for (const word of finalState) {
+      for (let shift = 24; shift >= 0; shift -= 8)
+        out += ((word >>> shift) & 0xff).toString(16).padStart(2, "0");
+    }
+    return out;
+  }
+
+  return {update, hex};
+}
+
+export function sha256(bytes) {
+  const hash = createSha256();
+  hash.update(bytes);
+  return hash.hex();
 }

@@ -35,6 +35,7 @@ import {launchRoFrontend} from "./kaihen/launch.mjs";
 import {activateRoProcess, verifyHandoff} from "./kaihen/activate.mjs";
 import {connectRoFrontend} from "./kaihen/ro.mjs";
 import {runBootstrap} from "./kaihen/bootstrap.mjs";
+import {installPackSdcardFiles} from "./kaihen/sdinstall.mjs";
 import {openSdCard, sdGetEntryType, sdReadFile, sdWriteFile, sdOpenFile,
     sdFileSize, ensureSdDirectories, removeSdFile, createSdFile,
     sdWriteFileChunk, sdCommit, sdSkipCheckPresent}
@@ -347,6 +348,10 @@ export async function run() {
         await khLog("this boot already ran a kaiHEN launch attempt — " + "power-cycle the console before running again");
         check(false, "one launch per boot: power-cycle first");
     }
+
+    // Install SD files shipped in the persistent runner pack after promotion
+    // and before any kaiHEN SD checks or launch stages consume the boot.
+    await installPackSdcardFiles(context);
 
     // Fail fast when the SD card lacks the chain's files: the launch
     // stage consumes the boot, and a missing bootstrap/ro/hen/game would

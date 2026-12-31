@@ -31,3 +31,6 @@
 // /switch/hpak.nro. The bootstrap argument block is unchanged, but an
 // older payload would verify the 20261201 sizes and reject the 1.0.0 tree.
 export const PAYLOAD_VERSION = 7;
+
+export const PACK_ROOT = "user0:/games/com.mojang/resource_packs/payload";
+export const SDCARD_MANIFEST_FILENAME = "bedropfs-sdcard.json";
