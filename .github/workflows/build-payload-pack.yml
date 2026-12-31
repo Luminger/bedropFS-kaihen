@@ -42,6 +42,21 @@ jobs:
             --runner-main bedrop-runner/payload/hbui/main.js \
             --runner-index bedrop-runner/payload/hbui/index.html
 
+      - name: Fetch kaiHEN 1.0.0 SD files
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/kaihen-1.0.0.zip" \
+            https://github.com/ouncebrew/kaihen/releases/download/1.0.0/kaihen_1_0_0.zip
+          echo "2b4d5c658fa0eff3858076c1e8fc7012b65b37c5ca6e5a94824433876a552e43  $RUNNER_TEMP/kaihen-1.0.0.zip" \
+            | sha256sum -c -
+          rm -rf "$RUNNER_TEMP/kaihen-release" "$RUNNER_TEMP/kaihen-sdcard"
+          mkdir -p "$RUNNER_TEMP/kaihen-release" "$RUNNER_TEMP/kaihen-sdcard/kaihen/bin"
+          unzip -q "$RUNNER_TEMP/kaihen-1.0.0.zip" -d "$RUNNER_TEMP/kaihen-release"
+          cp -R "$RUNNER_TEMP/kaihen-release/sdcard/." "$RUNNER_TEMP/kaihen-sdcard/"
+          cp "$RUNNER_TEMP/kaihen-release/bootstrap.bin" \
+            "$RUNNER_TEMP/kaihen-sdcard/kaihen/bin/bootstrap.bin"
+          cp -R "$RUNNER_TEMP/kaihen-release/licenses" \
+            "$RUNNER_TEMP/kaihen-sdcard/kaihen/licenses"
+
       - name: Assemble payload pack
         run: |
           pack_dir="$RUNNER_TEMP/bedropfs-kaihen-payload"
@@ -63,9 +78,10 @@ jobs:
       - name: Zip payload pack
         run: |
           mkdir -p dist/release
-          cd "$RUNNER_TEMP/bedropfs-kaihen-payload"
-          zip -r -X "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME" \
-            manifest.json content.zipe bedropfs-persist.json hbui
+          node tools/pack.mjs \
+            --pack-dir "$RUNNER_TEMP/bedropfs-kaihen-payload" \
+            --sdcard-dir "$RUNNER_TEMP/kaihen-sdcard" \
+            --output "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME"
           sha256sum "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME" \
             | awk -v name="$PACK_FILENAME" '{print $1 "  " name}' \
             > "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME.sha256"
@@ -82,6 +98,22 @@ jobs:
               assert.ok(manifest.header.description.includes("kaiHEN"));
               assert.deepEqual(manifest.header.version, version);
               assert.deepEqual(manifest.modules[0].version, version);'
+          unzip -p "dist/release/$PACK_FILENAME" bedropfs-sdcard.json |
+            node -e 'const assert = require("node:assert/strict");
+              const fs = require("node:fs");
+              const manifest = JSON.parse(fs.readFileSync(0, "utf8"));
+              assert.equal(manifest.schema, 1);
+              const byPath = new Map(manifest.files.map(item => [item.path, item]));
+              for (const path of ["/kaihen/bin/bootstrap.bin",
+                "/kaihen/bin/ro/main", "/kaihen/bin/hen/main",
+                "/kaihen/bin/attach/subsdk", "/kaihen/bin/creport/rtld",
+                "/hbmenu.nro", "/switch/hpak.nro"]) {
+                assert.ok(byPath.has(path), path + " is in the SD manifest");
+              }
+              for (const item of manifest.files) {
+                assert.ok(item.source.startsWith("sdcard/"));
+                assert.ok(item.sha256.length === 64);
+              }'
 
       - uses: actions/upload-artifact@v7
         with:

@@ -10,7 +10,9 @@ import {openSdCard, sdGetEntryType, sdOpenFile, sdFileSize, sdReadFileChunk,
     sdCommit, sdWriteFile} from "./sdcard.mjs";
 import {cmifSend, requireOk, oneMovedHandle, canonical} from "./wire.mjs";
 import {createSha256, sha256} from "./sha256.mjs";
-import {PACK_ROOT, SDCARD_MANIFEST_FILENAME} from "../version.mjs";
+import {PACK_ROOT, SDCARD_MANIFEST_FILENAME, SDCARD_MANIFEST_SCHEMA,
+    SDCARD_MANIFEST_MAX_FILES, SDCARD_FILE_MAX_BYTES, SDCARD_PATH_MAX_LENGTH}
+    from "../version.mjs";
 
 const {writeStr, closeHandle, openMount} = runtime;
 
@@ -19,9 +21,6 @@ const MANIFEST_SAVE_PATH = PACK_SAVE_ROOT + "/" + SDCARD_MANIFEST_FILENAME;
 const MARKER_PATH = "/kaihen/bedropfs-sdcard.json";
 const CHUNK_BYTES = 0x10000;
 const MAX_MANIFEST_BYTES = 0x40000;
-const MAX_MANIFEST_FILES = 512;
-const MAX_PATH_LENGTH = 300;
-const MAX_FILE_BYTES = 0x8000000;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
 function bytesToText(bytes) {
@@ -41,7 +40,7 @@ function textToBytes(text) {
 
 function validSegments(path) {
     if (typeof path !== "string" || path.length < 1 ||
-        path.length > MAX_PATH_LENGTH || path.includes("\\")) return false;
+        path.length > SDCARD_PATH_MAX_LENGTH || path.includes("\\")) return false;
     const segments = path.split("/");
     for (const segment of segments)
         if (!segment || segment === "." || segment === "..") return false;
@@ -55,15 +54,15 @@ function validManifestEntry(item) {
     if (typeof item.source !== "string" || item.source[0] === "/" ||
         !validSegments(item.source)) return false;
     if (!Number.isSafeInteger(item.size) || item.size < 0 ||
-        item.size > MAX_FILE_BYTES) return false;
+        item.size > SDCARD_FILE_MAX_BYTES) return false;
     return typeof item.sha256 === "string" && SHA256_PATTERN.test(item.sha256);
 }
 
 export function validateSdcardManifest(manifest) {
     const validShape = manifest && typeof manifest === "object" &&
-        !Array.isArray(manifest) && manifest.schema === 1 &&
+        !Array.isArray(manifest) && manifest.schema === SDCARD_MANIFEST_SCHEMA &&
         Array.isArray(manifest.files) &&
-        manifest.files.length <= MAX_MANIFEST_FILES;
+        manifest.files.length <= SDCARD_MANIFEST_MAX_FILES;
     check(validShape, "pack SD manifest has an unsupported shape");
     const paths = new Set();
     const sources = new Set();
@@ -220,7 +219,6 @@ function copyPackSourceToSd(context, sd, mount, item) {
     } finally {
         closeHandle(source);
     }
-    sdCommit(context, sd);
 }
 
 function readSdMarker(context, sd) {
@@ -243,7 +241,7 @@ function readSdMarker(context, sd) {
 
 function markerMatchesManifest(context, sd, manifestDigest) {
     const marker = readSdMarker(context, sd);
-    return Boolean(marker && marker.schema === 1 &&
+    return Boolean(marker && marker.schema === SDCARD_MANIFEST_SCHEMA &&
         marker.manifestSha256 === manifestDigest);
 }
 
@@ -270,6 +268,7 @@ async function installManifestFiles(context, sd, mount, manifest, trusted) {
         await khLog("SD install: wrote " + item.path + " (" +
             item.size + " bytes)");
     }
+    if (updated > 0) sdCommit(context, sd);
     return {updated, unchanged};
 }
 

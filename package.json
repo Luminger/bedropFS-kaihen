@@ -9,6 +9,7 @@
     "persist": "node tools/persist.mjs",
     "persist:build": "node tools/persist-build.mjs",
     "persist:dir": "node tools/persist-dir.mjs",
+    "pack": "node tools/pack.mjs",
     "persist:uninstall": "node tools/persist.mjs --uninstall",
     "send": "node tools/send.mjs",
     "stage:sd": "node tools/stage-sd.mjs",
