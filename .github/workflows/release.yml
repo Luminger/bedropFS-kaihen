@@ -42,9 +42,15 @@ jobs:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: |
           cd artifacts
-          name="bedropfs-kaihen-payload-v${RELEASE_VERSION}.zip"
+          name="bedropfs-kaihen-payload-v${RELEASE_VERSION}-save-only.zip"
           test -s "$name"
           sha256sum --check "$name.sha256"
+          unzip -Z -1 "$name" |
+            node -e 'const assert = require("node:assert/strict");
+              const fs = require("node:fs");
+              const entries = fs.readFileSync(0, "utf8").trim().split("\n");
+              assert.ok(!entries.some(path => path === "bedropfs-sdcard.json" ||
+                path.startsWith("sdcard/")), "release ZIP must not contain SD files");'
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ needs.version.outputs.version }}
@@ -54,5 +60,5 @@ jobs:
           fail_on_unmatched_files: true
           overwrite_files: false
           files: |
-            artifacts/bedropfs-kaihen-payload-v${{ needs.version.outputs.version }}.zip
-            artifacts/bedropfs-kaihen-payload-v${{ needs.version.outputs.version }}.zip.sha256
+            artifacts/bedropfs-kaihen-payload-v${{ needs.version.outputs.version }}-save-only.zip
+            artifacts/bedropfs-kaihen-payload-v${{ needs.version.outputs.version }}-save-only.zip.sha256
