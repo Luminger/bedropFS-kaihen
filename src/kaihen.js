@@ -35,6 +35,7 @@ import {launchRoFrontend} from "./kaihen/launch.mjs";
 import {activateRoProcess, verifyHandoff} from "./kaihen/activate.mjs";
 import {connectRoFrontend} from "./kaihen/ro.mjs";
 import {runBootstrap} from "./kaihen/bootstrap.mjs";
+import {installPackSdcardFiles} from "./kaihen/sdinstall.mjs";
 import {openSdCard, sdGetEntryType, sdReadFile, sdWriteFile, sdOpenFile,
     sdFileSize, ensureSdDirectories, removeSdFile, createSdFile,
     sdWriteFileChunk, sdCommit, sdSkipCheckPresent}
@@ -131,12 +132,12 @@ async function sdFileStatus(context) {
 // /kaihen/kaihen-civswitch.json, shipped BY the kaiHEN release, declares
 // which CivSwitchFS-kaihen payload versions it supports:
 //
-//   {"latest_version": "v6",
-//    "support": {"v6": {"/kaihen/bin/hen/main": 224304, ...},
-//                "v5": { ... }},
+//   {"latest_version": "v7",
+//    "support": {"v7": {"/kaihen/bin/hen/main": 284448, ...},
+//                "v6": { ... }},
 //    "skip_version_check": false}
 //
-// A release may list more than one version: 20261201 keeps a "v5" entry
+// A release may list more than one version: 1.0.0 keeps older entries
 // so an older payload.js still boots it (the binaries are compatible; the
 // HEN's own attach file is simply ignored by v5 code, and the entry leaves
 // it out because v5 cannot stage or verify a path it does not know).
@@ -347,6 +348,10 @@ export async function run() {
         await khLog("this boot already ran a kaiHEN launch attempt — " + "power-cycle the console before running again");
         check(false, "one launch per boot: power-cycle first");
     }
+
+    // Install SD files shipped in the persistent runner pack after promotion
+    // and before any kaiHEN SD checks or launch stages consume the boot.
+    await installPackSdcardFiles(context);
 
     // Fail fast when the SD card lacks the chain's files: the launch
     // stage consumes the boot, and a missing bootstrap/ro/hen/game would

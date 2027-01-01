@@ -16,11 +16,11 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {deflateRawSync, inflateRawSync} from "node:zlib";
 import esbuild from "esbuild";
-import {PAYLOAD_VERSION} from "../src/version.mjs";
+import {PAYLOAD_VERSION, PACK_ROOT} from "../src/version.mjs";
 import {buildPayload, ROOT} from "./bundle.mjs";
 
 export const PERSIST_PROFILE = "bedropfs-minecraft-1.26.62";
-export const PACK_ROOT = "user0:/games/com.mojang/resource_packs/payload";
+export {PACK_ROOT};
 export const MAX_LOADER_BYTES = 500_000;
 
 const PERSIST_DIR = path.join(ROOT, "persist");

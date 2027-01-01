@@ -39,9 +39,17 @@ Build and send the payload:
 ```bash
 npm run build
 npm run send -- <console-ip>
-# if it prints "ggs! you bedrop'd your switch 2", start kaiHEN:
+# if it prints "ggs! you bedrop'd your switch 2", optionally stage SD files,
+# then start kaiHEN:
+npm run stage:sd -- <console-ip> <sd-directory>
 node tools/send.mjs --entry src/kaihen.js <console-ip>
 ```
+
+`<sd-directory>` is a directory laid out as the SD card root, for example an
+extracted kaiHEN 1.0.0 release `sdcard/` tree with its `bootstrap.bin` placed at
+`kaihen/bin/bootstrap.bin`. `npm run stage:sd` writes the files through the
+promoted filesystem session; without an installed pack manifest, place the
+kaiHEN 1.0.0 tree on the card in advance instead.
 
 Wait for `=== HEN IS RUNNING ===`, then close Minecraft normally and hold **R** while opening a Switch 1 or Switch 2 game twice (the second launch opens hbmenu).
 
@@ -89,6 +97,19 @@ the bedROP Payload runner source explicitly:
 ```bash
 node tools/persist-build.mjs --runner-main <path-to-bedROP/payload/hbui/main.js>
 ```
+
+To build a distributable Resource Pack ZIP, optionally including an SD-root
+directory that the console installs after promotion and before kaiHEN:
+
+```bash
+node tools/pack.mjs --pack-dir <unpacked-pack-dir> \
+  --sdcard-dir <sd-directory> --output bedropfs-kaihen-payload.zip
+```
+
+The directory is stored under `sdcard/` in the ZIP, and `bedropfs-sdcard.json`
+at the pack root lists every target path, size and SHA-256. The installed pack
+does this automatically on the first launch. Release builds pin kaiHEN 1.0.0 and
+include its SD tree and licenses.
 
 The original `hbui/main.js` is never overwritten; the installer adds
 `hbui/bedropfs-runner.js` and `hbui/bedropfs-persist.js`, repoints

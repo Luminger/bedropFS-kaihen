@@ -16,8 +16,9 @@ bedROP Payload runner; it does not install custom firmware.
 - **Minecraft Bedrock 1.26.62**, Switch 1 edition (physical cartridge + local update)
 - The **bedROCK** Minecraft save and its **Payload runner** resource pack already
   installed, so launching bedROCK shows `Awaiting payload at <ip>:9026`
-- kaiHEN 20261201 files staged on the SD card (`/kaihen/bin/*`, `/kaihen/lib/*`,
-  etc.); the SD card must stay inserted
+- kaiHEN 1.0.0 files on the SD card (`kaihen/bin/*`, `kaihen/lib/*`, `hbmenu.nro`,
+  etc.); the card must stay inserted. The release pack ZIP includes them and
+  installs them automatically, or you can stage a directory with `npm run stage:sd`.
 - A PC with **Node.js 20 or later** on the same network as the console
 - The console's local IP address (Switch: System Settings → Internet →
   Connection Status)
@@ -64,7 +65,21 @@ If it fails safely, it prints `STATE IS SAFE TO RESTART`; simply run the payload
 again after restarting the game (fresh heap). If it prints `STATE IS UNSAFE` or
 `STATE IS UNKNOWN`, hard reboot (hold Power 15 seconds) before trying again.
 
-### 2.4 Start kaiHEN
+### 2.4 Stage SD files if needed
+
+The release Resource Pack ZIP includes the kaiHEN 1.0.0 SD tree and installs it
+automatically after promotion. In the direct PC flow, or to replace individual
+files, stage a directory laid out as the SD card root before starting kaiHEN:
+
+```bash
+npm run stage:sd -- <console-ip> <sd-directory>
+```
+
+To place the official 1.0.0 release files in `<sd-directory>`, copy its
+`sdcard/` contents to the directory root and put the release root
+`bootstrap.bin` at `kaihen/bin/bootstrap.bin`.
+
+### 2.5 Start kaiHEN
 
 Once `ggs!` has appeared, send the kaiHEN payload:
 
@@ -105,7 +120,7 @@ tool writes the auto-run scripts into `user0:/games/com.mojang/resource_packs/pa
 restores/completes the install, and prints:
 
 ```text
-persist install: OK version=bedropfs-0.1.0+kaihen-v6
+persist install: OK version=bedropfs-0.1.3+kaihen-v7
 ```
 
 3. Close Minecraft normally.
@@ -114,15 +129,16 @@ persist install: OK version=bedropfs-0.1.0+kaihen-v6
 
 1. Power on the console normally (stock boot).
 2. Open **Minecraft bedROCK** and press **Play**.
-3. The patched runner auto-runs bedropFS and then kaiHEN. You should see:
+3. The patched runner auto-runs bedropFS, installs any SD files listed by the
+pack, and then starts kaiHEN. You should see:
 
 ```text
 bedropfs auto-run ...: starting bedropfs + kaiHEN
-PERSIST: starting bedropfs promotion (auto-run, no PC) - kaiHEN payload v6
+PERSIST: starting bedropfs promotion (auto-run, no PC) - kaiHEN payload v7
 ...
 ggs! you bedrop'd your switch 2 in <time> s, :D
 PERSIST: promotion retained a session; starting kaiHEN
-...
+KH: SD install: ... written, ... unchanged (... files)
 === HEN IS RUNNING ===
 bedropfs auto-run: chain finished
 ```
@@ -160,7 +176,13 @@ Payload runner's `hbui/main.js` from your bedROP installation:
 node tools/persist-build.mjs --runner-main <path-to-bedROP/payload/hbui/main.js>
 ```
 
-Then reinstall the updated persistence using the command in section 3.
+Then reinstall the updated persistence using the command in section 3. To build a
+release ZIP with the SD files included, run:
+
+```bash
+node tools/pack.mjs --pack-dir <unpacked-pack-dir> \
+  --sdcard-dir <sd-directory> --output bedropfs-kaihen-payload.zip
+```
 
 ---
 

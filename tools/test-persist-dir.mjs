@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import {installDirectory, loadArtifacts, parseArgs} from "./persist-dir.mjs";
 import {ROOT} from "./bundle.mjs";
+import {PAYLOAD_VERSION} from "../src/version.mjs";
 
 // --- parseArgs ---
 const args = parseArgs(["pack"]);
@@ -79,7 +80,12 @@ try {
     assert.equal(pack.header.name, "bedropFS-kaihen");
     assert.equal(pack.header.description,
                  "bedROP Payload runner with bedropFS and kaiHEN scripts for Minecraft on Switch 2.");
-    assert.deepEqual(pack.header.version, [0, 1, 3]);
+    const releaseVersion = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"))
+        .version.split(".").map(Number);
+
+    assert.deepEqual(pack.header.version, releaseVersion);
+    assert.equal(artifacts.manifest.version,
+                 "bedropfs-" + releaseVersion.join(".") + "+kaihen-v" + PAYLOAD_VERSION);
     assert.equal(pack.header.uuid, originalManifest.header.uuid);
     assert.deepEqual(pack.header.min_engine_version, originalManifest.header.min_engine_version);
     assert.equal(pack.modules[0].uuid, originalManifest.modules[0].uuid);

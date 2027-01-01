@@ -1,14 +1,11 @@
 name: Build payload pack
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
   pull_request:
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-payload-pack:
@@ -58,14 +55,14 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          echo "PACK_FILENAME=bedropfs-kaihen-payload-v${version}.zip" >> "$GITHUB_ENV"
+          echo "PACK_FILENAME=bedropfs-kaihen-payload-v${version}-save-only.zip" >> "$GITHUB_ENV"
 
       - name: Zip payload pack
         run: |
           mkdir -p dist/release
-          cd "$RUNNER_TEMP/bedropfs-kaihen-payload"
-          zip -r -X "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME" \
-            manifest.json content.zipe bedropfs-persist.json hbui
+          node tools/pack.mjs \
+            --pack-dir "$RUNNER_TEMP/bedropfs-kaihen-payload" \
+            --output "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME"
           sha256sum "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME" \
             | awk -v name="$PACK_FILENAME" '{print $1 "  " name}' \
             > "$GITHUB_WORKSPACE/dist/release/$PACK_FILENAME.sha256"
@@ -82,6 +79,13 @@ jobs:
               assert.ok(manifest.header.description.includes("kaiHEN"));
               assert.deepEqual(manifest.header.version, version);
               assert.deepEqual(manifest.modules[0].version, version);'
+          unzip -Z -1 "dist/release/$PACK_FILENAME" |
+            node -e 'const assert = require("node:assert/strict");
+              const fs = require("node:fs");
+              const entries = fs.readFileSync(0, "utf8").trim().split("\n");
+              assert.ok(entries.includes("bedropfs-persist.json"));
+              assert.ok(!entries.some(name => name === "bedropfs-sdcard.json" ||
+                name.startsWith("sdcard/")), "release ZIP must not contain SD files");'
 
       - uses: actions/upload-artifact@v7
         with:
@@ -89,15 +93,3 @@ jobs:
           path: |
             dist/release/${{ env.PACK_FILENAME }}
             dist/release/${{ env.PACK_FILENAME }}.sha256
-
-      - name: Create release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="$GITHUB_REF_NAME"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --generate-notes
-          gh release upload "$tag" \
-            "dist/release/$PACK_FILENAME" \
-            "dist/release/$PACK_FILENAME.sha256" \
-            --clobber

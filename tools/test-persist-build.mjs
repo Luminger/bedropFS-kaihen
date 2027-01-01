@@ -195,6 +195,8 @@ try {
     assert.ok(built.chainSource.includes("PERSIST: promotion retained a session"));
     assert.ok(built.chainSource.includes("PERSIST: kaiHEN chain returned"));
     assert.ok(built.chainSource.includes("globalThis.__KH_MODE"));
+    assert.ok(built.chainSource.includes("SD install:"));
+    assert.ok(built.chainSource.includes("bedropfs-sdcard.json"));
     assert.ok(built.installPayload.length < MAX_LOADER_BYTES);
     assert.ok(built.uninstallPayload.length < MAX_LOADER_BYTES);
     assert.ok(isAscii(built.installPayload));

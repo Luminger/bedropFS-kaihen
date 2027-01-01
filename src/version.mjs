@@ -24,4 +24,17 @@
 // HEN without it, so the release descriptor carries both a v6 entry (with
 // attach) and a v5 entry (without it) — v5 payloads keep working, they
 // just do not manage the new file.
-export const PAYLOAD_VERSION = 6;
+//
+// v7: kaiHEN 1.0.0. bootstrap.bin, ro/main, hen/main, attach/subsdk,
+// system.json and hbmenu.nro changed size; the release added
+// /kaihen/bin/creport/rtld (LayeredFS crash reports) and
+// /switch/hpak.nro. The bootstrap argument block is unchanged, but an
+// older payload would verify the 20261201 sizes and reject the 1.0.0 tree.
+export const PAYLOAD_VERSION = 7;
+
+export const PACK_ROOT = "user0:/games/com.mojang/resource_packs/payload";
+export const SDCARD_MANIFEST_FILENAME = "bedropfs-sdcard.json";
+export const SDCARD_MANIFEST_SCHEMA = 1;
+export const SDCARD_MANIFEST_MAX_FILES = 512;
+export const SDCARD_FILE_MAX_BYTES = 0x8000000;
+export const SDCARD_PATH_MAX_LENGTH = 300;

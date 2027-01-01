@@ -83,10 +83,12 @@ save, world, log, or system NAND save is modified.
 - The console's existing Minecraft Bedrock 1.26.62 `bedROCK` setup with the
   **Payload runner** resource pack already active and showing
   `Awaiting payload at <ip>:9026` (the stock bedROP runner).
-- kaiHEN 20261201 files already staged on the SD card (`/kaihen/bin/*`,
-  `/kaihen/lib/*`, etc. — `src/kaihen/state.mjs` lists the manifest). If those
-  files are missing, the chain fails at the kaiHEN SD check; copy the release
-  `sdcard/` tree or use the existing helpers first.
+- kaiHEN 1.0.0 SD files (`/kaihen/bin/*`, `/kaihen/lib/*`, `hbmenu.nro`, `switch/*`,
+  etc.; `src/kaihen/state.mjs` lists the manifest). The release Resource Pack
+  ZIP carries the official 1.0.0 SD tree plus `bedropfs-sdcard.json`; after
+  promotion the chain installs those files to the SD card before kaiHEN checks
+  the card. Without that pack manifest, stage the files in advance or with
+  `npm run stage:sd -- <console-ip> <sd-directory>` after the exploit.
 - For rebuilding the installer: the bedROP payload runner source
   `main.js` and its `index.html` on this PC. The default lookup is
   `../bedROP/payload/hbui/main.js`, or pass
@@ -122,6 +124,20 @@ node tools/persist-build.mjs --runner-main <path-to-bedROP/payload/hbui/main.js>
 # outputs: dist/persist/{install-payload.js,uninstall-payload.js,bedropfs-runner.js,bedropfs-persist.js,index.html,index.original.html,manifest.json}
 ```
 
+To build the distributable Resource Pack ZIP with an SD-root directory added to
+the pack and an install manifest for the console:
+
+```powershell
+node tools/pack.mjs --pack-dir <unpacked-pack-dir> --sdcard-dir <sd-directory> --output bedropfs-kaihen-payload.zip
+```
+
+The SD directory is stored under `sdcard/` in the ZIP, and
+`bedropfs-sdcard.json` records each target SD path, source path, size and
+SHA-256. The chain reads that manifest from the installed pack on `user0:`,
+streams each source to SD before the kaiHEN SD check, and writes the marker
+`/kaihen/bedropfs-sdcard.json` after a successful install. Files that match the
+marker manifest and sizes are skipped on later boots.
+
 You can run uninstall whenever the runner shows `Awaiting payload` again: either
 after a successful auto-run chain finishes (the optional listener restarts on
 success), or after a failed auto-run falls back to the listener. As a no-PC
@@ -139,9 +155,11 @@ uninstall command restores/deletes them.
 3. The patched Payload runner starts automatically. After its V8 setup it shows
    `bedropfs auto-run ...: starting bedropfs + kaiHEN`, then runs bedropfs
    promotion and kaiHEN:
-   - `PERSIST: starting bedropfs promotion (auto-run, no PC) - kaiHEN payload v6`
+   - `PERSIST: starting bedropfs promotion (auto-run, no PC) - kaiHEN payload v7`
    - bedropfs attempt/verdict logs
    - `PERSIST: promotion retained a session; starting kaiHEN`
+   - `KH: SD install: ... written, ... unchanged (... files)` when the pack ships
+     `bedropfs-sdcard.json` (files stream from `user0:` to the SD card)
    - `KH: ... === HEN IS RUNNING ===`
    - `bedropfs auto-run: chain finished` and the optional PC listener message
 4. Close Minecraft normally. Hold **R** while opening a Switch 1/2 game twice:
@@ -180,6 +198,9 @@ listener running as a PC fallback.
 - New files added: `hbui/bedropfs-runner.js`, `hbui/bedropfs-persist.js`,
   `hbui/index.before-bedropfs.html`, `bedropfs-persist.json`. Uninstall restores
   `index.html` and deletes exactly those files, then commits `user0`.
+- SD files installed from `bedropfs-sdcard.json` are not removed by uninstall;
+  they stay on the card until replaced or deleted. Remove
+  `/kaihen/bedropfs-sdcard.json` to force a full hash check on the next launch.
 - No save data is deleted, no NAND/system save is written by the installer, and
   the exploit's own savedata scratch cleanup remains in `src/core/` untouched.
 - Reinstalling is idempotent: the same file set is rewritten and `index.html` is
@@ -196,9 +217,10 @@ listener running as a PC fallback.
   opens.
 - **`bedropfs auto-run failed`**: the error is shown on-screen and in the
   optional listener; if promotion failed, hard reboot before another attempt.
-  Check the SD card has the full kaiHEN 20261201 tree and that
-  `/kaihen/kaihen-civswitch.json` (or `civswitchfs-skipcheck`) matches the
-  installed release.
+  Check the SD card has the full kaiHEN 1.0.0 tree, or that the installed pack
+  has `bedropfs-sdcard.json` and the listed files. If
+  `/kaihen/kaihen-civswitch.json` exists, it must list `v7` (or use
+  `civswitchfs-skipcheck`) for this payload version.
 - **Minecraft still shows the old `Awaiting payload` after install**: the
   installer writes for the next launch; close and reopen Minecraft after the
   `persist install: OK` line.
